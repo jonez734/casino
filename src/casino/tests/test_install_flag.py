@@ -48,6 +48,20 @@ class TestInstallGates(unittest.TestCase):
         self.assertEqual(rc, 1)
         startup.assert_not_called()
 
+    def test_non_superuser_is_refused_before_any_install_step(self):
+        """The superuser gate runs before the startup, the status report, and any DDL. A refusal runs none of them."""
+        with patch("bed.startup.verify_install", return_value=True), \
+                patch("bbsengine6.database.getpool"), \
+                patch("bbsengine6.database.connect"), \
+                patch("bbsengine6.backend.checksuperuser.main", return_value=False) as gate, \
+                patch("casino.startup.main") as startup, \
+                patch("casino.__main__._report_casino_status") as report:
+            rc = cm._run_install(self._args())
+        self.assertEqual(rc, 1)
+        gate.assert_called_once()
+        startup.assert_not_called()
+        report.assert_not_called()
+
     def test_owner_runs_startup_once_and_exits_zero(self):
         with patch("bed.startup.verify_install", return_value=True), \
                 patch("bbsengine6.database.getpool"), \
