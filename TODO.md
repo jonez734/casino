@@ -893,6 +893,11 @@ Add tests for all casino message system features:
 
 - All core blackjack features (hit, stand, split, double, insurance, push, blackjack 3:2 payout) ARE implemented and tested.
 
+## Install (live zoid6)
+
+- [x] `casino --install` passes as `jam` on live `zoid6`; the status report shows 38/38 objects installed.
+  The owner migration skipped column-owned sequences (`58cc5b0`), the same fix as empyre's owner pass (`9ed21d2`).
+
 ## Bank exchange and player service (status)
 
 - [x] `CasinoBankService` (`src/casino/services/bank.py`) exchanges credits and tokens at a fixed 1:1 and refuses
