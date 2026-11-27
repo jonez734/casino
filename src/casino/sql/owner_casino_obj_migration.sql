@@ -6,6 +6,7 @@
 -- not own. Objects are owned by casino_obj, which is what the object manifest checks.
 --
 -- Idempotent: the loop only touches objects whose owner is not already casino_obj.
+-- Column-owned sequences are skipped: they move with their table.
 -- Requires the casino_obj role to exist (casino.startup.checkcasino creates it).
 
 do $owner$
@@ -19,6 +20,11 @@ begin
         where n.nspname = 'casino'
           and c.relkind in ('r', 'v', 'S', 'm', 'p', 'f')
           and pg_get_userbyid(c.relowner) <> 'casino_obj'
+          -- A sequence owned by a column (serial/identity) cannot be altered on its own: ALTER SEQUENCE
+          -- refuses it ("linked to table"), and moving the table moves the sequence with it.
+          and not (c.relkind = 'S' and exists (
+              select 1 from pg_depend d
+              where d.objid = c.oid and d.classid = 'pg_class'::regclass and d.deptype = 'a'))
     loop
         if r.kind = 'S' then
             execute format('alter sequence casino.%I owner to casino_obj', r.name);
