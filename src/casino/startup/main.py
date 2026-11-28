@@ -247,6 +247,16 @@ def main(args, **kwargs):
                 return False
             io.echo(" ok ", level="ok")
 
+        # 4b. CASINO member flag — casino's own game-access flag, default false. A sysop sets it per member; the
+        #     engine's game-role sync grants casino_member while it is set. Idempotent (on conflict do nothing).
+        io.echo("member flag {var:valuecolor}CASINO{var:labelcolor}: ", end="")
+        with conn.cursor() as cur:
+            cur.execute(
+                "insert into engine.member_flag(name, defaultvalue, description) "
+                "values ('CASINO', 'f', 'Casino Player') on conflict (name) do nothing"
+            )
+        io.echo(" ok ", level="ok")
+
         # 5. Channel overrides — casino-specific tuning applied on top
         #    of the engine-level auto_seed (which already ran during
         #    bbsengine6.startup via the channel MessageRouter). Reads
