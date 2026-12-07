@@ -164,6 +164,11 @@ def _run_install(args: Namespace) -> int:
         io.echo("{level.error}casino --install failed: objects are not all present", level="error")
         return 1
 
+    # casino's message identity (casino:message) owns casino's rate-limit row. Created once; a rerun is a no-op.
+    from casino import identity
+
+    identity.ensure_casino_identity(args)
+
     # Fund casino_bank from zoid6's pool. Refused when zoid6 --install has not run; a rerun funds nothing.
     from casino import bank_install
 
