@@ -46,6 +46,7 @@ Planned, not started. The primary plan is `bbsengine6/handbook/todo/bank-promoti
 
 ## Pre-existing issues (not yet fixed)
 
+- [ ] Five tests fail on the current tree and also without the identity work (checked by stashing it): `tests/test_commands_menus_host_choose.py` (three: blackjack, table and slots menus under a host) and `tests/test_host_seam.py` (two: `init` with and without a host). They look like the host-seam migration is partly done: the menus and `init` do not yet match the host contract the tests expect. Deferred; decide the host contract, then fix either the tests or the menus.
 - [ ] Blackjack and poker tests share fixed moniker prefixes (`bjbed_*`). A test that fails partway can leave rows that collide on rerun. The poker lobby test now cleans its bank mapping; check the others do the same.
 - [ ] `casino/scripts/check-spin-retry.py` leaves rows behind if it is killed mid-run (cleanup is in `finally`, but a hard kill skips it). Remove the `retrychk_*` rows from `zoid6test` if a run is interrupted.
 
