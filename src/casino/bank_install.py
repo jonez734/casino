@@ -32,6 +32,9 @@ def fund_app(args: argparse.Namespace, *, allocation: dict | None = None) -> dic
     if svc.get_balance(POOL_ACCOUNT) <= 0:
         io.echo(f"{APP} --install: {POOL_ACCOUNT} has no pool; run 'zoid6 --install' first", level="error")
         return {"success": False, "message": "zoid6 --install has not run"}
+    # install_app_account moves money between existing accounts only, so casino_bank is created (zero balance) before it is
+    # funded. get_or_create leaves an existing account alone, so a rerun funds nothing.
+    svc.account.get_or_create(f"{APP}_bank", 0)
     result = svc.install_app_account(APP, amount_for(APP, alloc), pool=POOL_ACCOUNT)
     if not result.get("success"):
         io.echo(f"{APP} --install: bank funding failed: {result.get('message')}", level="error")
