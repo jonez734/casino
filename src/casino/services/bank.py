@@ -62,8 +62,9 @@ class BankService:
             if row:
                 account_id = row["id"]
             else:
+                # Casino's accounts are tokens (handbook casino-tokens-accounts). The bank defaults to credits, so set it here.
                 cur.execute(
-                    "INSERT INTO bank.__account (moniker, balance) VALUES (%s, 0) RETURNING id",
+                    "INSERT INTO bank.__account (moniker, balance, currency) VALUES (%s, 0, 'tokens') RETURNING id",
                     (owner_moniker,)
                 )
                 account_id = cur.fetchone()["id"]

@@ -33,3 +33,29 @@ def test_a_non_positive_or_non_integer_amount_is_refused_before_the_ledger(amoun
         result = svc.exchange("jam", amount, to="tokens", token_moniker="jam_credits")
     assert result["success"] is False
     cls.return_value.exchange.assert_not_called()
+
+
+def test_a_table_bank_account_is_created_as_tokens_not_credits():
+    """Casino's table accounts are tokens (handbook casino-tokens-accounts). The runtime insert must set the currency, or
+    the bank default (credits) applies and the account is wrong from its first use."""
+    from unittest.mock import MagicMock
+
+    from casino.services import bank as bank_mod
+
+    svc = bank_mod.BankService.__new__(bank_mod.BankService)
+    svc.args = SimpleNamespace()
+    svc._pool = None
+    cur = MagicMock()
+    cur.fetchone.side_effect = [None, None, {"id": 7}, None]
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value = cur
+    cm = MagicMock()
+    cm.__enter__.return_value = conn
+    cm.__exit__.return_value = False
+    with patch.object(bank_mod.dal_table, "get_table", return_value={"ownermoniker": "zz_owner"}), \
+         patch.object(bank_mod.casino_conn, "connect", return_value=cm):
+        svc._get_or_create_account("zz_table")
+    inserts = [c.args[0] for c in cur.execute.call_args_list if "INSERT INTO bank.__account" in c.args[0]]
+    assert inserts, "the table account insert did not run"
+    assert "currency" in inserts[0].lower()
+    assert "'tokens'" in inserts[0]
