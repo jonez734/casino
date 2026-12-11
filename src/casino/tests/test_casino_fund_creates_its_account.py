@@ -29,3 +29,14 @@ def test_fund_app_creates_the_account_on_a_fresh_database_then_funds_it():
     with patch.object(bank_install.bank, "BankService", return_value=svc):
         result = bank_install.fund_app(MagicMock(), allocation={"pool": 10_000_000, "apps": {"casino": 100_000}})
     assert result["success"] is True
+
+
+def test_the_casino_account_is_created_as_tokens_not_credits():
+    """Casino's accounts are tokens (handbook casino-tokens-accounts). The bank defaults new accounts to credits, so the
+    account's currency is set. zoid6's pool (zoid6_bank) is shared and stays credits."""
+    svc = MagicMock()
+    svc.get_balance.return_value = 9_000_000
+    svc.install_app_account.return_value = {"success": True}
+    with patch.object(bank_install.bank, "BankService", return_value=svc):
+        bank_install.fund_app(MagicMock(), allocation={"pool": 10_000_000, "apps": {"casino": 100_000}})
+    svc.account.set_currency.assert_called_once_with("casino_bank", "tokens")

@@ -35,8 +35,10 @@ def fund_app(args: argparse.Namespace, *, allocation: dict | None = None) -> dic
     # install_app_account moves money between existing accounts only, so casino_bank is created (zero balance) before it is
     # funded. get_or_create leaves an existing account alone, so a rerun funds nothing.
     svc.account.get_or_create(f"{APP}_bank", 0)
+    svc.account.set_currency(f"{APP}_bank", "tokens")
     result = svc.install_app_account(APP, amount_for(APP, alloc), pool=POOL_ACCOUNT)
     if not result.get("success"):
         io.echo(f"{APP} --install: bank funding failed: {result.get('message')}", level="error")
         return {"success": False, "message": result.get("message", "funding failed")}
     return result
+
