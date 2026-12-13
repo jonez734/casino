@@ -7,6 +7,7 @@ from typing import Any, Optional
 from bbsengine6 import database
 from casino.dal import conn as casino_conn
 from bbsengine6.bank import BankService as BankModule
+from bbsengine6.bank.account import Account
 from bbsengine6.message import MessageUrgency as NotificationUrgency
 from bbsengine6.message import send as notify_send
 
@@ -54,20 +55,9 @@ class BankService:
 
         connect_cm = casino_conn.connect(self.args, pool=self._pool) if self._pool is not None else casino_conn.connect(self.args)
         with connect_cm as conn, database.cursor(conn) as cur:
-            cur.execute(
-                "SELECT id FROM bank.__account WHERE moniker = %s",
-                (owner_moniker,)
-            )
-            row = cur.fetchone()
-            if row:
-                account_id = row["id"]
-            else:
-                # Casino's accounts are tokens (handbook casino-tokens-accounts). The bank defaults to credits, so set it here.
-                cur.execute(
-                    "INSERT INTO bank.__account (moniker, balance, currency) VALUES (%s, 0, 'tokens') RETURNING id",
-                    (owner_moniker,)
-                )
-                account_id = cur.fetchone()["id"]
+            # The owner's account is bbsengine6's to create: Account.ensure writes it with the tokens currency (casino's
+            # currency, handbook casino-tokens-accounts), on this connection, and leaves an existing account alone.
+            account_id = Account(self.args).ensure(owner_moniker, currency="tokens", conn=conn)["id"]
 
             cur.execute(
                 "INSERT INTO casino.__bank_table (table_moniker, bank_account_id) VALUES (%s, %s)",
