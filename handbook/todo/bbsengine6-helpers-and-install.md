@@ -1,5 +1,7 @@
 # casino: move install and bank writes onto bbsengine6 helpers
 
+**Status: DEFERRED.** No casino change starts until you say so. The empyre and bbsengine6 work comes first.
+
 Companion to `raw-sql-to-database-helpers.md` (the row-write scan) and `casino-tokens-accounts.md` (the live currency
 step). Settled rules, from the empyre and bbsengine6 work:
 
